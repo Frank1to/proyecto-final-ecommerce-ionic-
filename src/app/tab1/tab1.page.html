@@ -1,17 +1,44 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
+    <ion-title>Productos</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
-    </ion-toolbar>
-  </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <!-- 1) Mientras carga: spinner -->
+  <div class="centrado" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando productos...</p>
+  </div>
+
+  <!-- 2) Si falló la carga: mensaje y botón para reintentar -->
+  <div class="centrado" *ngIf="error">
+    <ion-text color="danger">
+      <p>No se pudieron cargar los productos. Revisá tu conexión.</p>
+    </ion-text>
+    <ion-button (click)="cargarProductos()">Reintentar</ion-button>
+  </div>
+
+  <!-- 3) Datos cargados: grilla de tarjetas, una por producto -->
+  <ion-grid *ngIf="!cargando && !error">
+    <ion-row>
+      <ion-col size="6" size-md="4" *ngFor="let producto of productos">
+        <ion-card>
+          <img [src]="producto.thumbnail" [alt]="producto.title" />
+          <ion-card-header>
+            <ion-card-subtitle>{{ producto.category }}</ion-card-subtitle>
+            <ion-card-title>{{ producto.title }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <strong>$ {{ producto.price }}</strong>
+            <ion-badge [color]="producto.stock > 10 ? 'success' : 'warning'">
+              Stock: {{ producto.stock }}
+            </ion-badge>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
 </ion-content>
