@@ -1,16 +1,40 @@
-  <ion-header [translucent]="true">
-    <ion-toolbar>
-      <ion-title>
-        Carrito
-      </ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Carrito</ion-title>
+  </ion-toolbar>
+</ion-header>
 
-  <ion-content [fullscreen]="true">
-    <ion-header collapse="condense">
-      <ion-toolbar>
-        <ion-title size="large">Carrito</ion-title>
-        </ion-toolbar>
-    </ion-header>
+<ion-content [fullscreen]="true">
 
-  </ion-content>
+  <p class="ion-padding ion-text-center" *ngIf="canasto.miBolsita.length === 0">
+    Tu carrito esta vacio agrega algo desde Productos.
+  </p>
+
+  <div *ngIf="canasto.miBolsita.length > 0">
+    <ion-list>
+      <ion-item *ngFor="let articulo of canasto.miBolsita; let i = index">
+      <ion-thumbnail slot="start">
+        <img  [src]="articulo.thumbnail" [alt]="articulo.title" />
+        </ion-thumbnail>
+        <ion-label>
+          <h2>{{articulo.title}}</h2>
+          <p>Gs. {{canasto.pasarAGuaranies(articulo.price) | number }}</p>
+          </ion-label>
+          <ion-button slot="end" fill="clear" color="danger"
+(click)="canasto.sacarDelCanasto(i)">
+           sacar
+          </ion-button>
+      </ion-item>              
+    </ion-list>        
+
+        
+    
+  <div class="ion-padding">
+    <h2>Total: Gs. {{ canasto.totalAPagar() | number }}</h2>
+    <ion-button expand="block" color="danger" (click)="preguntarSiVacia()">
+      Vaciar carrito
+    </ion-button> 
+  </div>
+</div>
+</ion-content>
+
