@@ -1,6 +1,9 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ProductosService } from '../services/productos.service';
+
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ToastController } from '@ionic/angular/lazy';
 import { Producto } from '../models/producto';
+import { CarritoService } from '../services/carrito.service';
+import { ProductosService } from '../services/productos.service';
 
 @Component({
   selector: 'app-tab1',
@@ -10,37 +13,58 @@ import { Producto } from '../models/producto';
 })
 export class Tab1Page implements OnInit {
 
+  cargando = true;
   productos: Producto[] = [];
-  cargando = true;   // muestra el ion-spinner mientras es true
-  error = false;     // muestra el mensaje de error si la API falla
+  error = false;
 
-  // ChangeDetectorRef: esta versión de Angular no usa Zone.js, así que después de recibir
-  // datos asíncronos hay que avisarle que vuelva a dibujar la pantalla (markForCheck).
   constructor(
     private productosService: ProductosService,
+    public canasto: CarritoService,
+    private toastCtrl: ToastController,
     private cdr: ChangeDetectorRef
   ) {}
 
-  // ngOnInit se ejecuta una vez cuando se crea la página: ahí cargamos los datos.
   ngOnInit() {
+    // Al iniciar la pantalla se cargan los productos.
     this.cargarProductos();
   }
 
+  async sumarAlCanasto(producto: Producto) {
+
+    this.canasto.meterAlCanasto(producto);
+
+    const cartelito = await this.toastCtrl.create({
+      message: producto.title + ' se agregó al carrito',
+      color: 'success',
+      duration: 1500
+    });
+
+    await cartelito.present();
+  }
+
   cargarProductos() {
-    this.cargando = true;
+
     this.error = false;
+    this.cargando = true;
 
     this.productosService.getProductos().subscribe({
+
       next: (datos) => {
         this.productos = datos;
         this.cargando = false;
+
+        // Actualizamos la pantalla cuando llegan los datos.
         this.cdr.markForCheck();
       },
+
       error: () => {
-        this.error = true;
         this.cargando = false;
+        this.error = true;
+
         this.cdr.markForCheck();
       }
+
     });
   }
+
 }

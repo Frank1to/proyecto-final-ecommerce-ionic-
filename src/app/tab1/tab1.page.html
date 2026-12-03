@@ -6,39 +6,56 @@
 
 <ion-content [fullscreen]="true">
 
-  <!-- 1) Mientras carga: spinner -->
-  <div class="centrado" *ngIf="cargando">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Cargando productos...</p>
-  </div>
-
-  <!-- 2) Si falló la carga: mensaje y botón para reintentar -->
-  <div class="centrado" *ngIf="error">
-    <ion-text color="danger">
-      <p>No se pudieron cargar los productos. Revisá tu conexión.</p>
-    </ion-text>
-    <ion-button (click)="cargarProductos()">Reintentar</ion-button>
-  </div>
-
-  <!-- 3) Datos cargados: grilla de tarjetas, una por producto -->
   <ion-grid *ngIf="!cargando && !error">
     <ion-row>
-      <ion-col size="6" size-md="4" *ngFor="let producto of productos">
+
+      <ion-col *ngFor="let producto of productos" size="6" size-md="4">
+
         <ion-card>
-          <img [src]="producto.thumbnail" [alt]="producto.title" />
+
           <ion-card-header>
-            <ion-card-subtitle>{{ producto.category }}</ion-card-subtitle>
             <ion-card-title>{{ producto.title }}</ion-card-title>
+            <ion-card-subtitle>{{ producto.category }}</ion-card-subtitle>
           </ion-card-header>
+
+          <img [alt]="producto.title" [src]="producto.thumbnail" />
+
           <ion-card-content>
-            <strong>$ {{ producto.price }}</strong>
+
             <ion-badge [color]="producto.stock > 10 ? 'success' : 'warning'">
               Stock: {{ producto.stock }}
             </ion-badge>
+
+            <strong>
+              Gs. {{ canasto.pasarAGuaranies(producto.price) | number }}
+            </strong>
+
           </ion-card-content>
+
+          <ion-button (click)="sumarAlCanasto(producto)" fill="clear" expand="block">
+            Agregar
+          </ion-button>
+
         </ion-card>
+
       </ion-col>
+
     </ion-row>
   </ion-grid>
+
+  <div *ngIf="error" class="centrado">
+    <ion-text color="danger">
+      <p>No se pudieron cargar los productos. Revisá tu conexión.</p>
+    </ion-text>
+
+    <ion-button (click)="cargarProductos()">
+      Reintentar
+    </ion-button>
+  </div>
+
+  <div *ngIf="cargando" class="centrado">
+    <p>Cargando productos...</p>
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
 
 </ion-content>
